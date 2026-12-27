@@ -1,4 +1,5 @@
 # QCue -- Music/SE Player
+[English](README.md) | [日本語](README.ja.md)
 
 ブラウザ上で動作する、舞台・イベント向けの音源（BGM・SE）キュー出しプレーヤーです。  
 ビルド不要の HTML / CSS / Vanilla JS 構成で、Web Audio API と Web MIDI API を利用してローカル環境で完結して動作します。
