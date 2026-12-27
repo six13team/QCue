@@ -1,5 +1,5 @@
 # QCue -- Music/SE Player
-
+[English](README.md) | [日本語](README.ja.md)
 A browser-based music and sound effect (SE) cue player designed for stage performances and live events.  
 Built with zero-build, dependency-free HTML, CSS, and Vanilla JavaScript, it runs locally using the Web Audio API and Web MIDI API.
 
