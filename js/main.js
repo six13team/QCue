@@ -129,18 +129,7 @@ async function init() {
     }
     if (anyWait) syncLeds();
   }, 380);
-
-  // 修正: Space/Escape のうち開幕は廃止。Escape の全停止のみ残す
-  window.addEventListener('keydown', (e) => {
-    if (e.target.matches('input, textarea, select')) return;
-    if (e.code === 'Escape') {
-      // ダイアログが開いているときは閉じるだけ
-      const dlg = $('#settingsDlg');
-      if (dlg && dlg.open) { dlg.close(); return; }
-      stopAll();
-    }
-  });
-
+  
   const onUserGesture = () => { ensureAudio(); syncWakeLock(); };
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) =>
     window.addEventListener(ev, onUserGesture, { passive: true }));

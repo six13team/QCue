@@ -35,7 +35,7 @@ function rehearsalPlay(song, offsetSec, padIdx) {
   const ctx = AudioEngine.ctx;
   const src = ctx.createBufferSource();
   src.buffer = song.buffer;
-// rehearsalPlay() 内の g 生成〜src.start を差し替え
+
   const tr = trimRangeOf(song);
   const absOff = clamp(offsetSec || 0, tr.start, Math.max(tr.start, tr.end - 0.02));
   const relOff = absOff - tr.start;
@@ -70,29 +70,6 @@ function rehearsalPlay(song, offsetSec, padIdx) {
   S.vu.gainDb = song.gainDb;
 
   src.start(0, absOff, playDur);
-  emitChange();
-
-  const off = clamp(offsetSec || 0, 0, Math.max(0, song.buffer.duration - 0.02));
-  src.onended = () => {
-    if (R.src !== src) return;
-    R.src = null;
-    R.gain = null;
-    disposeEqChain(R.eq);
-    R.eq = null;
-    R.padIdx = null;
-    emitChange();
-  };
-
-  R.src = src;
-  R.gain = g;
-  R.startAt = ctx.currentTime;
-  R.offset = off;
-  R.duration = song.buffer.duration;
-  R.padIdx = padIdx;
-  R.gainDb = song.gainDb;
-  S.vu.gainDb = song.gainDb;
-
-  src.start(0, off);
   emitChange();
 }
 
@@ -249,12 +226,17 @@ function rehearsalTransport(cmd) {
   ensureAudio();
   const cur = clamp(rehearsalSongIndex(), 0, pl.songs.length - 1);
 
-  if (cmd === 'play') {
+if (cmd === 'play') {
     if (R.src) return;
-    if (R.paused) { rehearsalPlayAt(pl, cur, R.paused.pos); return; }
+    if (R.paused) {
+      const start = trimRangeOf(pl.songs[cur]).start;
+      rehearsalPlayAt(pl, cur, start + R.paused.pos);
+      return;
+    }
     rehearsalPlayAt(pl, cur, 0);
     return;
   }
+  
   if (cmd === 'pause') {
     if (!R.src || !R.gain || !AudioEngine.ctx) return;
     const ctx = AudioEngine.ctx, g = R.gain, now = ctx.currentTime, src = R.src;

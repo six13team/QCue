@@ -32,3 +32,22 @@ const fmtHMS = (s) => {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function scheduleTrimFades(gainParam, now, targetGain, playDur, { fadeIn = false, fadeOut = false } = {}) {
+  const safeTarget = Math.max(0.0001, targetGain);
+  const fi = fadeIn ? Math.min(0.012, playDur / 3) : 0;
+  const fo = fadeOut ? Math.min(0.015, playDur / 3) : 0;
+
+  gainParam.cancelScheduledValues(now);
+  if (fi > 0) {
+    gainParam.setValueAtTime(0.0001, now);
+    gainParam.linearRampToValueAtTime(safeTarget, now + fi);
+  } else {
+    gainParam.setValueAtTime(safeTarget, now);
+  }
+
+  if (fo > 0 && playDur > fi + fo) {
+    gainParam.setValueAtTime(safeTarget, now + playDur - fo);
+    gainParam.linearRampToValueAtTime(0.0001, now + playDur);
+  }
+}
