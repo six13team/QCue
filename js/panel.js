@@ -291,9 +291,12 @@ function songEditHtml(s, idx) {
       <label>間隔 <input type="number" step="0.1" min="0" data-f="intervalSec" value="${s.intervalSec}">秒</label>
     </div>
 
-    <div class="se-foot">
-      <span>${s.buffer ? '✅ ' + esc(s.fileName) : '⚠ 音源未読込'}${s.duration ? ' ・ ' + fmtClock(s.duration) : ''}</span>
-      <button class="btn tiny" data-a="previewSong">試聴</button>
+   <div class="se-foot">
+      <span>${s.buffer ? '✅ ' + esc(s.fileName) : '⚠ 音源未読込'}${s.duration ? ' ・ ' + fmtClock(trimRangeOf(s).dur) : ''}</span>
+      <span style="display:flex;gap:4px">
+        <button class="btn tiny ${trimRangeOf(s).trimmed ? 'on' : ''}" data-a="editTrim">編集</button>
+        <button class="btn tiny" data-a="previewSong">試聴</button>
+      </span>
     </div>
 
     <div class="field" style="margin-top:8px">

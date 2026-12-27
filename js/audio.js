@@ -111,9 +111,9 @@ function ensureAudio() {
 /* ------------------------- EQ（曲ごとの補正・3バンド） ------------------------- */
 /* 仕様: Low-mid（ベル）/ Hi-mid（ベル）/ Hi-shelf。HPF は別途 master 側に既存のため、ここでは扱わない */
 const EQ_SPEC = {
-  low:  { type: 'peaking',   freq: [121, 3000],    fDef: 300,  q: [0.3, 4], qDef: 1 },
-  mid:  { type: 'peaking',   freq: [2500, 8500],  fDef: 3000, q: [0.3, 4], qDef: 1 },
-  high: { type: 'highshelf', freq: [8000, 11000], fDef: 9500 }
+  low:  { type: 'peaking',   freq: [100, 3000],    fDef: 300,  q: [0.3, 4], qDef: 1 },
+  mid:  { type: 'peaking',   freq: [300, 8500],  fDef: 3000, q: [0.3, 4], qDef: 1 },
+  high: { type: 'highshelf', freq: [3000, 14000], fDef: 9500 }
 };
 const EQ_GAIN_RANGE = [-12, 12];
 

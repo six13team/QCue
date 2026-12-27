@@ -275,6 +275,12 @@ async function onPanelClick(e) {
       toast('音響処理を初期値に戻しました');
       break;
     }
+    case 'editTrim': {
+      if (!song) break;
+      openTrimDialog(song.id);
+      break;
+    }
+    
     default:
       break;
   }

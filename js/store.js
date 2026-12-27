@@ -13,7 +13,9 @@ function newSong(title = '新しい曲') {
     endAction: 'auto_next',
     intervalSec: 0,
     markers: [{ id: uid(), label: '頭', time: 0 }],
-    meta: { act: '', scene: '', script: '' }
+    meta: { act: '', scene: '', script: '' },
+    trimStart: 0,
+    trimEnd: null
   };
 }
 
@@ -67,8 +69,8 @@ const Settings = {
 
 /* ------------------------- アプリ状態 ------------------------- */
 const S = {
-  mode: 'show',
-  rows: 2, cols: 4,
+  mode: 'edit',
+  rows: 4, cols: 4,
   baseNote: 36, channel: 1,
   pads: [],
   rt: [],
@@ -175,10 +177,24 @@ function serialize() {
           eq: normalizeEq(s.eq),      // 追加
           endAction: s.endAction,
           intervalSec: s.intervalSec,
+          trimStart: Number(s.trimStart) || 0,
+          trimEnd: s.trimEnd == null ? null : Number(s.trimEnd),
           markers: s.markers.map((m) => ({ id: m.id, label: m.label, time: m.time })),
           meta: { act: s.meta.act, scene: s.meta.scene, script: s.meta.script }
         }))
       }
     }))
   };
+}
+
+// 曲の有効な再生範囲を返す共通ヘルパー
+function trimRangeOf(song) {
+  const full = song?.buffer ? song.buffer.duration : (Number(song?.duration) || 0);
+  if (!(full > 0)) return { start: 0, end: 0, dur: 0, full: 0, hasIn: false, hasOut: false, trimmed: false };
+  const start = clamp(Number(song.trimStart) || 0, 0, Math.max(0, full - 0.05));
+  const rawEnd = song.trimEnd == null ? full : Number(song.trimEnd);
+  const end = clamp(Number.isFinite(rawEnd) ? rawEnd : full, start + 0.05, full);
+  const hasIn = start > 0.001;
+  const hasOut = song.trimEnd != null && end < full - 0.001;
+  return { start, end, dur: end - start, full, hasIn, hasOut, trimmed: hasIn || hasOut };
 }

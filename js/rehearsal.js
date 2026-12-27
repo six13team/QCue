@@ -35,12 +35,42 @@ function rehearsalPlay(song, offsetSec, padIdx) {
   const ctx = AudioEngine.ctx;
   const src = ctx.createBufferSource();
   src.buffer = song.buffer;
+// rehearsalPlay() 内の g 生成〜src.start を差し替え
+  const tr = trimRangeOf(song);
+  const absOff = clamp(offsetSec || 0, tr.start, Math.max(tr.start, tr.end - 0.02));
+  const relOff = absOff - tr.start;
+  const playDur = Math.max(0.02, tr.end - absOff);
 
   const g = ctx.createGain();
-  g.gain.value = dbToGain(song.gainDb);
+  scheduleTrimFades(g.gain, ctx.currentTime, dbToGain(song.gainDb), playDur, {
+    fadeIn: relOff === 0 && tr.hasIn,
+    fadeOut: tr.hasOut
+  });
 
   src.connect(g);
-  R.eq = routeThroughEq(g, song.eq);   // 旧: g.connect(AudioEngine.master);
+  R.eq = routeThroughEq(g, song.eq);
+
+  src.onended = () => {
+    if (R.src !== src) return;
+    R.src = null;
+    R.gain = null;
+    disposeEqChain(R.eq);
+    R.eq = null;
+    R.padIdx = null;
+    emitChange();
+  };
+
+  R.src = src;
+  R.gain = g;
+  R.startAt = ctx.currentTime;
+  R.offset = relOff;
+  R.duration = tr.dur;
+  R.padIdx = padIdx;
+  R.gainDb = song.gainDb;
+  S.vu.gainDb = song.gainDb;
+
+  src.start(0, absOff, playDur);
+  emitChange();
 
   const off = clamp(offsetSec || 0, 0, Math.max(0, song.buffer.duration - 0.02));
   src.onended = () => {
@@ -154,7 +184,7 @@ function handleRehearsalDoubleTap(i, pl) {
   const song = pl?.songs[R.songIndex];
   if (!song || !R.src) return;
 
-  const pos = rehearsalPos();
+  const pos = trimRangeOf(song).start + rehearsalPos();
   const existing = song.markers[i];
 
   if (existing) {
@@ -206,7 +236,8 @@ function rehearsalSeek(sec) {
   if (!song || !song.buffer) return;
   const padIdx = R.padIdx;   // rehearsalPlay → stopRehearsal() が null にするため先に退避
   clearPendingTap();
-  rehearsalPlay(song, sec, padIdx);
+  const tr = trimRangeOf(song);
+  rehearsalPlay(song, tr.start + sec, padIdx);
 }
 
 function rehearsalTransport(cmd) {

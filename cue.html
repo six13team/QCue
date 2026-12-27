@@ -215,11 +215,12 @@ header, .toolbar {
   font-family: 'Share Tech Mono', monospace;
   font-weight: 800;
   color: var(--glow-amber);
-  text-shadow: 
-    0 0 5px rgba(255,179,0,0.8),
-    0 0 5px rgba(255,179,0,0.4),
-    0 2px 4px rgba(0,0,0,0.8);
+ /* text-shadow: 
+    0 0 1px rgba(255,179,0,0.8),
+    0 0 1px rgba(255,179,0,0.4),
+    0 1px 2px rgba(0,0,0,0.8);
   letter-spacing: 0.15em;
+  */
 }
 
 /* ---------- 3. パッド：金属ベゼル + ネオン発光 ---------- */
@@ -472,6 +473,16 @@ header, .toolbar {
 .eq-band label { display: block; font-size: 12px; margin: 2px 0; }
 .eq-band input[type=range] { width: 70%; vertical-align: middle; }
 .eq-foot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+
+/* 波形編集ダイアログ */
+.trim-dlg { background: #0d141b; color: #d8e2ea; border: 1px solid #1e2b38; border-radius: 8px; width: min(680px, 96vw); }
+.trim-dlg::backdrop { background: rgba(0, 0, 0, 0.6); }
+.trim-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+.trim-wave { width: 100%; height: 150px; display: block; border: 1px solid #1e2b38; cursor: ew-resize; touch-action: none; }
+.trim-controls { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0; font-size: 12px; }
+.trim-grp { display: flex; gap: 4px; align-items: center; }
+.trim-grp input { width: 82px; }
+
 </style>
 </head>
 <body>
@@ -479,9 +490,9 @@ header, .toolbar {
 <header>
   <div class="brand">🎚 QCue -- Music/SE Player</div>
   <div class="modes" id="modes">
-    <button data-mode="show" class="on">本番</button>
+    <button data-mode="show">本番</button></button>
     <button data-mode="rehearsal">リハーサル</button>
-    <button data-mode="edit">編集</button>
+    <button data-mode="edit" class="on">編集</button>
     <button data-mode="settings" title="初期設定" aria-label="初期設定">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.15em;">
        <circle cx="12" cy="12" r="3"></circle>
@@ -610,6 +621,7 @@ header, .toolbar {
 <script defer src="./js/ui.js"></script>
 <script defer src="./js/panel.js"></script>
 <script defer src="./js/panel-events.js"></script>
+<script defer src="./js/trim.js"></script>
 <script defer src="./js/dnd.js"></script>
 <script defer src="./js/project.js"></script>
 <script defer src="./js/main.js"></script>

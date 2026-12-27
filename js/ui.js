@@ -292,8 +292,10 @@ function progressTarget() {
     const song = pl?.songs[clamp(rehearsalSongIndex(), 0, Math.max(0, pl.songs.length - 1))];
     if (!song || !song.buffer) return null;
     const pos = R.offset + (AudioEngine.ctx ? AudioEngine.ctx.currentTime - R.startAt : 0);
-    return { song, pos: clamp(pos, 0, song.buffer.duration), dur: song.buffer.duration };
-  }
+    const tr = trimRangeOf(song);
+    // pos の上限と dur に tr.dur を使う
+    return { song, pos: clamp(pos, 0, tr.dur), dur: tr.dur, trimStart: tr.start };
+ }
 
   // 本番: アクティブなパッド（通常パッド優先、無ければ SE）
   if (S.mode === 'show') {
@@ -304,7 +306,9 @@ function progressTarget() {
     const song = getPlaylist(i)?.songs[rt.songIndex];
     if (!song || !song.buffer) return null;
     const pos = rt.offset + (AudioEngine.ctx ? AudioEngine.ctx.currentTime - rt.startAt : 0);
-    return { song, pos: clamp(pos, 0, song.buffer.duration), dur: song.buffer.duration };
+    const tr = trimRangeOf(song);
+    // pos の上限と dur に tr.dur を使う
+    return { song, pos: clamp(pos, 0, tr.dur), dur: tr.dur, trimStart: tr.start };
   }
 
   // 編集: 試聴中の通常パッド
@@ -315,7 +319,9 @@ function progressTarget() {
     const song = getPlaylist(i)?.songs[rt.songIndex];
     if (!song || !song.buffer || !rt.src) return null;
     const pos = rt.offset + (AudioEngine.ctx ? AudioEngine.ctx.currentTime - rt.startAt : 0);
-    return { song, pos: clamp(pos, 0, song.buffer.duration), dur: song.buffer.duration };
+    const tr = trimRangeOf(song);
+    // pos の上限と dur に tr.dur を使う
+    return { song, pos: clamp(pos, 0, tr.dur), dur: tr.dur, trimStart: tr.start };
   }
 
   return null;
@@ -360,9 +366,10 @@ function updateProgress() {
       ticks.innerHTML = '';
     } else {
       ticks.innerHTML = t.song.markers
-        .filter((m) => t.dur > 0 && m.time > 0 && m.time < t.dur)
-        .map((m) => `<div class="pr-tick" style="left:${(m.time / t.dur) * 100}%"></div>`)
-        .join('');
+     .map((m) => m.time - (t.trimStart || 0))
+     .filter((rel) => t.dur > 0 && rel > 0 && rel < t.dur)
+     .map((rel) => `<div class="pr-tick" style="left:${(rel / t.dur) * 100}%"></div>`)
+     .join('');
     }
   }
 }

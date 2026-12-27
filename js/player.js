@@ -51,14 +51,20 @@ function playSong(padIdx, songIndex, offsetSec) {
   const ctx = AudioEngine.ctx;
   const src = ctx.createBufferSource();
   src.buffer = song.buffer;
+const tr = trimRangeOf(song);
+  const relOff = clamp(offsetSec || 0, 0, Math.max(0, tr.dur - 0.02));
+  const playDur = Math.max(0.02, tr.dur - relOff);
+  const absOff = tr.start + relOff;
 
   const g = ctx.createGain();
-  g.gain.value = dbToGain(song.gainDb);
+  scheduleTrimFades(g.gain, ctx.currentTime, dbToGain(song.gainDb), playDur, {
+    fadeIn: relOff === 0 && tr.hasIn,
+    fadeOut: tr.hasOut
+  });
 
   src.connect(g);
-  rt.eq = routeThroughEq(g, song.eq);   // 旧: g.connect(AudioEngine.master);
+  rt.eq = routeThroughEq(g, song.eq);
 
-  const off = clamp(offsetSec || 0, 0, Math.max(0, song.buffer.duration - 0.02));
   src.onended = () => {
     if (rt.src !== src) return;
     onSongEnd(padIdx, songIndex);
@@ -68,14 +74,14 @@ function playSong(padIdx, songIndex, offsetSec) {
   rt.gain = g;
   rt.status = 'playing';
   rt.songIndex = songIndex;
-  rt.offset = off;
+  rt.offset = relOff;
   rt.startAt = ctx.currentTime;
-  rt.duration = song.buffer.duration;
+  rt.duration = tr.dur;
 
   S.vu.gainDb = song.gainDb;
   S.lastActive = padIdx;
 
-  src.start(0, off);
+  src.start(0, absOff, playDur);
   emitChange({ live: true });
 }
 
@@ -196,11 +202,15 @@ function resumeWithFadeIn(padIdx) {
   src.buffer = song.buffer;
   const g = ctx.createGain();
   g.gain.value = 0.0001;
+// resumeWithFadeIn() 内の src.connect(g) 以降を差し替え
+  const tr = trimRangeOf(song);
+  const relOff = clamp(rt.offset || 0, 0, Math.max(0, tr.dur - 0.02));
+  const playDur = Math.max(0.02, tr.dur - relOff);
+  const absOff = tr.start + relOff;
 
   src.connect(g);
-  rt.eq = routeThroughEq(g, song.eq);   // 旧: g.connect(AudioEngine.master);
+  rt.eq = routeThroughEq(g, song.eq);
 
-  const off = clamp(rt.offset || 0, 0, Math.max(0, song.buffer.duration - 0.02));
   src.onended = () => {
     if (rt.src !== src) return;
     onSongEnd(padIdx, rt.songIndex);
@@ -210,20 +220,28 @@ function resumeWithFadeIn(padIdx) {
   rt.gain = g;
   rt.status = 'playing';
   rt.startAt = ctx.currentTime;
-  rt.duration = song.buffer.duration;
-  rt.offset = off;
+  rt.duration = tr.dur;
+  rt.offset = relOff;
 
   const now = ctx.currentTime;
   const target = dbToGain(song.gainDb);
-  const dur = Math.max(0.01, Settings.data.fadeSec);
+  const dur = Math.min(Math.max(0.01, Settings.data.fadeSec), playDur * 0.5);
   g.gain.cancelScheduledValues(now);
   g.gain.setValueAtTime(0.0001, now);
   g.gain.linearRampToValueAtTime(target, now + dur);
 
+  if (tr.hasOut) {
+    const fo = Math.min(0.015, playDur / 3);
+    if (playDur > dur + fo) {
+      g.gain.setValueAtTime(target, now + playDur - fo);
+      g.gain.linearRampToValueAtTime(0.0001, now + playDur);
+    }
+  }
+
   S.vu.gainDb = song.gainDb;
   S.lastActive = padIdx;
 
-  src.start(0, off);
+  src.start(0, absOff, playDur);
   emitChange({ live: true });
 }
 

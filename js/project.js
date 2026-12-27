@@ -109,8 +109,11 @@ async function applyProject(data) {
           buffer: null,
           duration: Number(s.duration) || 0,
           gainDb: Number(s.gainDb) || 0,
-          peakDb: (s.peakDb == null) ? null : Number(s.peakDb),   // 追加
-          rmsDb:  (s.rmsDb  == null) ? null : Number(s.rmsDb),    // 追加
+          peakDb: (s.peakDb == null) ? null : Number(s.peakDb),
+          rmsDb:  (s.rmsDb  == null) ? null : Number(s.rmsDb), 
+          duration: Number(s.duration) || 0,
+          trimStart: Math.max(0, Number(s.trimStart) || 0),
+          trimEnd: (s.trimEnd == null || s.trimEnd === '') ? null : Number(s.trimEnd),
           eq: normalizeEq(s.eq),    
           endAction: s.endAction || 'auto_next',
           intervalSec: Number(s.intervalSec) || 0,
